@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat Rooms 98</title>
+<style>
+:root{--face:#c0c0c0;--navy:#000080;--teal:#008080}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--teal);color:#000;font:14px Tahoma,"MS Sans Serif",Arial,sans-serif;padding-bottom:34px}
+.wrap{max-width:720px;margin:0 auto;padding:14px 10px}
+.raise{background:var(--face);box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+.sunk{background:#fff;color:#000;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
+.win{background:var(--face);padding:3px;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff,2px 2px 0 rgba(0,0,0,.45)}
+.tb{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:3px 3px 3px 6px;user-select:none}
+.tb span.t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb i{font-style:normal;width:18px;height:16px;line-height:13px;font-size:11px;text-align:center;color:#000;background:var(--face);box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080;font-weight:bold;cursor:default}
+.tb i.x{cursor:pointer}
+.in{padding:12px}
+h2{margin:0 0 8px;font-size:16px}
+p{margin:6px 0}
+button{font:inherit;color:#000;background:var(--face);border:none;padding:6px 14px;min-width:80px;cursor:pointer;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+button:active:not(:disabled){box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff,inset 2px 2px #808080,inset -2px -2px #dfdfdf;padding:7px 13px 5px 15px}
+button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+button.p{font-weight:bold}button.d{color:#800000}button:disabled{color:#808080;text-shadow:1px 1px #fff;cursor:default}
+input{font:inherit;width:100%;margin:4px 0 8px;padding:5px 6px;border:none;background:#fff;color:#000;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
+input:focus{outline:none}
+label{display:block}
+.row{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}.row>*{flex:1}
+.hidden{display:none}.err{color:#a00000;min-height:1.3em;margin:2px 0 6px;font-weight:bold}
+.icons{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.icons button{flex:1;min-width:110px;padding:14px 8px;font-size:15px}
+.big{font-size:38px;line-height:1;text-align:center}
+#helptxt{max-height:56vh;overflow:auto;padding:8px 10px;margin:6px 0 10px}
+#helptxt ol,#helptxt ul{padding-left:20px;margin:4px 0}
+#chat{display:flex;flex-direction:column;height:calc(100vh - 62px);max-height:820px}
+#chat .in{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px}
+#top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#top button{min-width:0;padding:4px 10px}
+#code{font:bold 20px "Courier New",monospace;letter-spacing:.2em;padding:1px 8px;background:#000;color:#0f0;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff}
+#body{flex:1;display:flex;gap:8px;min-height:0}
+#msgs{flex:1;overflow:auto;padding:6px 8px;font-family:"Courier New",monospace;font-size:14px}
+#side{width:175px;overflow:auto;padding:6px 8px;font-size:13px}
+.m{margin:3px 0;overflow-wrap:anywhere}.m.s{color:#808080}.m b{color:#000080}
+.mem{display:flex;justify-content:space-between;align-items:center;margin:4px 0;gap:4px}.mem span{overflow-wrap:anywhere}.mem button{padding:1px 6px;min-width:0;font-size:12px}
+#send{display:flex;gap:8px;margin-top:8px}#send input{flex:1;margin:0}#send button{min-width:70px}
+#bar{position:fixed;left:0;right:0;bottom:0;height:34px;background:var(--face);display:flex;align-items:center;gap:6px;padding:3px;box-shadow:inset 0 1px #dfdfdf,0 -1px #fff}
+#bar button{min-width:0;font-weight:bold;padding:3px 10px}
+#bar .tray{margin-left:auto;padding:3px 10px;font-size:13px;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff}
+#bar .task{padding:3px 12px;font-size:13px;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff,inset 2px 2px #808080;background:repeating-conic-gradient(#fff 0 25%,var(--face) 0 50%) 0 0/2px 2px}
+@media(max-width:560px){#side{width:112px}.wrap{padding:6px 4px}}
+</style></head><body><div class="wrap">
+
+<div id="home" class="win"><div class="tb"><span class="t">💬 Chat Rooms 98</span><i>_</i><i>□</i><i>×</i></div>
+<div class="in"><div class="big">🖥️💬</div><h2 style="text-align:center;margin-top:8px">Welcome to Chat Rooms</h2>
+<p style="text-align:center">Temporary rooms. No sign-up. No dial-up needed.</p>
+<div class="icons"><button class="p" onclick="show('create')">🏠 Create Room</button>
+<button onclick="show('join')">🚪 Join Room</button><button onclick="show('help')">❓ Help</button></div></div></div>
+
+<div id="create" class="win hidden"><div class="tb"><span class="t">Create Room</span><i>_</i><i>□</i><i class="x" onclick="show('home')">×</i></div>
+<div class="in"><label for="cn">Temporary username:</label><input id="cn" maxlength="20">
+<div class="err" id="ce"></div><div class="row"><button onclick="show('home')">Cancel</button><button id="cb" class="p" onclick="create()">OK</button></div></div></div>
+
+<div id="join" class="win hidden"><div class="tb"><span class="t">Join Room</span><i>_</i><i>□</i><i class="x" onclick="show('home')">×</i></div>
+<div class="in"><label for="jc">Room code (4 digits):</label><input id="jc" maxlength="4" inputmode="numeric">
+<label for="jn">Temporary username:</label><input id="jn" maxlength="20">
+<div class="err" id="je"></div><div class="row"><button onclick="show('home')">Cancel</button><button id="jb" class="p" onclick="join()">OK</button></div></div></div>
+
+<div id="help" class="win hidden"><div class="tb"><span class="t">Help</span><i>_</i><i>□</i><i class="x" onclick="show('home')">×</i></div>
+<div class="in"><div id="helptxt" class="sunk">
+<p><b>Creator:</b> <span id="creator"></span></p>
+<p><b>How it works</b></p><ol>
+<li>Press <b>Create Room</b> and pick any temporary username. You become the owner and get a 4-digit code.</li>
+<li>Everyone in the room can see the code at the top. Share it so friends can enter it under <b>Join Room</b>.</li>
+<li>Anyone can use any temporary username (unique within the room). No account needed.</li>
+<li>The owner can <b>kick</b> people, <b>lock</b> the room (no new joins) and <b>shut it down</b>.</li>
+<li>The room runs inside the owner's browser tab (peer-to-peer). If the owner closes the tab or leaves, the room closes. Nothing is stored anywhere.</li></ol>
+<p><b>Rules</b></p><ul><li>Be respectful. No harassment, hate, threats, spam or illegal content.</li>
+<li>Don't share passwords, personal data or private information.</li><li>Owners may remove anyone for any reason.</li></ul>
+<p><b>Disclaimer:</b> Users are anonymous and messages are not checked. The creator (<span class="cr"></span>) is <b>not responsible</b> for any harmful, offensive or misleading content posted by users, or for anything that results from it. Use at your own risk.</p></div>
+<div class="row" style="justify-content:flex-end"><button class="p" style="flex:0 0 100px" onclick="show('home')">OK</button></div></div></div>
+
+<div id="chat" class="win hidden"><div class="tb"><span class="t">💬 Chat Room</span><i>_</i><i>□</i><i class="x" onclick="leave()">×</i></div>
+<div class="in">
+<div id="top"><span>Room code:</span><span id="code"></span><span id="role"></span>
+<span style="flex:1"></span><button id="lockb" class="hidden" onclick="toggleLock()"></button>
+<button id="downb" class="d hidden" onclick="shutdown()">Shut down</button><button onclick="leave()">Leave</button></div>
+<div id="body"><div id="msgs" class="sunk"></div><div id="side" class="sunk"></div></div>
+<form id="send" onsubmit="return send()"><input id="txt" maxlength="500" placeholder="Type a message..." autocomplete="off"><button class="p">Send</button></form></div></div>
+
+</div>
+<div id="bar"><button onclick="show('home')">🪟 Start</button><span class="task" id="task">Chat Rooms 98</span><span class="tray" id="clock"></span></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const CREATOR = "Nikolas";          // <- change the creator name here
+const PREFIX = "nkchat-v1-";        // room code -> PeerJS id
+const $ = id => document.getElementById(id);
+$('creator').textContent = CREATOR; document.querySelector('.cr').textContent = CREATOR;
+function show(id){for(const x of['home','create','join','help','chat'])$(x).classList.toggle('hidden',x!==id);$('ce').textContent=$('je').textContent=''}
+const clean = n => String(n||'').split(/\s+/).filter(Boolean).join(' ').slice(0,20);
+
+let peer=null, isHost=false, code='', myName='', hostConn=null, closing=false;
+// host state
+let members=new Map(), nextId=2, banned=new Set(), locked=false, history=[];
+let guestMembers=[], myId=0;
+
+function addMsg(m){const box=$('msgs'),stick=box.scrollTop+box.clientHeight>=box.scrollHeight-30;
+  const d=document.createElement('div');d.className='m'+(m.sys?' s':'');
+  if(m.sys)d.textContent=m.text;else{const b=document.createElement('b');b.textContent=m.name+': ';d.append(b,m.text)}
+  box.append(d);if(stick)box.scrollTop=box.scrollHeight}
+function renderSide(list,owner){const side=$('side');side.textContent='';
+  const h=document.createElement('div');h.textContent='In room ('+list.length+')';h.style.fontWeight='600';side.append(h);
+  for(const m of list){const d=document.createElement('div');d.className='mem';const s=document.createElement('span');
+    s.textContent=(m.owner?'👑 ':'')+m.name+(m.id===myId?' (you)':'');d.append(s);
+    if(owner&&m.id!==myId){const k=document.createElement('button');k.textContent='Kick';k.onclick=()=>kick(m.id);d.append(k)}
+    side.append(d)}}
+function enterChat(){$('code').textContent=code;$('msgs').textContent='';closing=false;show('chat');
+  $('role').textContent=isHost?'(you are the owner)':'';
+  $('lockb').classList.toggle('hidden',!isHost);$('downb').classList.toggle('hidden',!isHost);$('txt').focus()}
+function reset(msg){closing=true;try{peer&&peer.destroy()}catch(e){}peer=null;hostConn=null;members=new Map();banned=new Set();history=[];locked=false;nextId=2;isHost=false;show('home');if(msg)alert(msg)}
+
+// ---------- HOST ----------
+function members_list(){return [{id:1,name:myName,owner:true},...[...members.values()].map(m=>({id:m.id,name:m.name,owner:false}))]}
+function bcast(obj){for(const m of members.values())if(m.conn.open)m.conn.send(obj)}
+function sysMsg(text){const m={sys:true,text};history.push(m);if(history.length>50)history.shift();addMsg(m);bcast({t:'msg',m})}
+function chatMsg(name,text){const m={sys:false,name,text};history.push(m);if(history.length>50)history.shift();addMsg(m);bcast({t:'msg',m})}
+function pushState(){renderSide(members_list(),true);bcast({t:'state',members:members_list(),locked})}
+function reject(conn,text){conn.send({t:'err',text});setTimeout(()=>conn.close(),300)}
+
+function startHost(tries){
+  code=String(1000+Math.floor(Math.random()*9000));
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{isHost=true;myId=1;enterChat();renderSide(members_list(),true);
+    sysMsg('Room created. Share code '+code+' to invite people.');$('cb').disabled=false});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'&&tries>0){try{peer.destroy()}catch(_){}return startHost(tries-1)}
+    if(!isHost){$('cb').disabled=false;$('ce').textContent='Could not create a room ('+e.type+'). Try again.'}});
+  peer.on('connection',conn=>{
+    let me=null;
+    conn.on('data',d=>{
+      if(!d||typeof d!=='object')return;
+      if(d.t==='hello'&&!me){
+        const name=clean(d.name);
+        if(!name)return reject(conn,'Pick a username first.');
+        if(locked)return reject(conn,'This room is locked by the owner.');
+        if(banned.has(name.toLowerCase()))return reject(conn,'You were kicked from this room.');
+        if([myName,...[...members.values()].map(m=>m.name)].some(n=>n.toLowerCase()===name.toLowerCase()))return reject(conn,'That username is taken in this room.');
+        if(members.size>=15)return reject(conn,'Room is full (16 people).');
+        me={id:nextId++,name,conn};members.set(conn.peer,me);
+        conn.send({t:'welcome',id:me.id,history,members:members_list(),locked});
+        sysMsg(name+' joined');pushState();
+      }else if(d.t==='msg'&&me){const text=String(d.text||'').trim().slice(0,500);if(text)chatMsg(me.name,text)}
+    });
+    conn.on('close',()=>{if(me&&members.delete(conn.peer)&&!closing){sysMsg(me.name+' left');pushState()}});
+  });
+}
+function create(){const n=clean($('cn').value);if(!n)return $('ce').textContent='Pick a username first.';
+  myName=n;$('cb').disabled=true;$('ce').textContent='Creating...';startHost(6)}
+function kick(id){for(const [k,m] of members)if(m.id===id){banned.add(m.name.toLowerCase());m.conn.send({t:'kicked'});
+  const c=m.conn;members.delete(k);sysMsg(m.name+' was kicked');pushState();setTimeout(()=>c.close(),300)}}
+function toggleLock(){locked=!locked;$('lockb').textContent=locked?'🔒 Unlock':'🔓 Lock';
+  sysMsg(locked?'Room locked, no new people can join.':'Room unlocked.');pushState()}
+function shutdown(){if(confirm('Shut down this room for everyone?')){bcast({t:'closed'});setTimeout(()=>reset(),300)}}
+
+// ---------- GUEST ----------
+function join(){
+  const c=$('jc').value.trim(),n=clean($('jn').value);
+  if(!/^\d{4}$/.test(c))return $('je').textContent='Enter the 4-digit code.';
+  if(!n)return $('je').textContent='Pick a username first.';
+  $('jb').disabled=true;$('je').textContent='Connecting...';myName=n;code=c;
+  let welcomed=false,failed=false;
+  const fail=t=>{if(failed||welcomed)return;failed=true;$('jb').disabled=false;$('je').textContent=t;try{peer.destroy()}catch(e){}};
+  peer=new Peer();
+  peer.on('error',e=>fail(e.type==='peer-unavailable'?'No room with that code.':'Connection problem ('+e.type+').'));
+  peer.on('open',()=>{
+    hostConn=peer.connect(PREFIX+c,{reliable:true});
+    const t=setTimeout(()=>fail('Could not reach the room. Check the code and try again.'),12000);
+    hostConn.on('open',()=>hostConn.send({t:'hello',name:n}));
+    hostConn.on('data',d=>{
+      if(d.t==='welcome'){welcomed=true;clearTimeout(t);$('jb').disabled=false;myId=d.id;isHost=false;enterChat();
+        d.history.forEach(addMsg);guestMembers=d.members;renderSide(d.members,false);$('je').textContent=''}
+      else if(d.t==='err'){clearTimeout(t);fail(d.text)}
+      else if(d.t==='msg')addMsg(d.m);
+      else if(d.t==='state')renderSide(d.members,false);
+      else if(d.t==='kicked'){closing=true;reset('You were kicked from the room.')}
+      else if(d.t==='closed'){closing=true;reset('The room was closed.')}
+    });
+    hostConn.on('close',()=>{if(welcomed&&!closing)reset('Connection to the room was lost.')});
+  });
+}
+
+// ---------- shared ----------
+function send(){const t=$('txt').value.trim();if(!t||!peer)return false;$('txt').value='';
+  if(isHost)chatMsg(myName,t.slice(0,500));else if(hostConn&&hostConn.open)hostConn.send({t:'msg',text:t});return false}
+function leave(){if(isHost)shutdown();else{closing=true;reset()}}
+addEventListener('beforeunload',()=>{if(isHost)bcast({t:'closed'})});
+</script>
+<script>
+(function(){const c=document.getElementById('clock');function t(){c.textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}t();setInterval(t,15000)})();
+</script></body></html>
